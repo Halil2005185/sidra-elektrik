@@ -9,7 +9,6 @@ function Accessory() {
                 highlight="Aksesuarlar"
                 subtitle="Duy, kablo, ampul, adaptör ve daha fazlası. Aydınlatma sisteminizi tamamlayacak tüm aksesuar ürünleri burada."
                 breadcrumb="Aksesuarlar"
-                emoji="🔧"
             />
             <CardList categorySlug="aksesuarlar" />
         </main>

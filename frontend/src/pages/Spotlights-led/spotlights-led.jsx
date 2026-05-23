@@ -9,7 +9,6 @@ function SpotlightsLed() {
                 highlight="Spot & LED"
                 subtitle="Enerji tasarruflu LED spot sistemleri, şerit aydınlatmalar ve gömme armatür çözümleri. Profesyonel mekânlar için."
                 breadcrumb="Spot & LED"
-                emoji="⚡"
             />
             
             {/* LED Bilgi Bölümü */}

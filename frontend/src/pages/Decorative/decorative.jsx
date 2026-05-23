@@ -9,7 +9,6 @@ function Decorative() {
                 highlight="Dekoratif Aydınlatma"
                 subtitle="Mekânınıza karakter ve atmosfer katacak özel dekoratif aydınlatma ürünleri. Minimalist'ten bohem'e her tarz."
                 breadcrumb="Dekoratif"
-                emoji="✨"
             />
 
             {/* Stil ve İlham Bölümü */}

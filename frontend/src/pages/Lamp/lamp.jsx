@@ -9,7 +9,6 @@ function Lamp() {
                 highlight="Lambalar"
                 subtitle="Yaşam alanlarınızı aydınlatacak yüzlerce lamba modelini keşfedin. Masa lambası, sarkıt, aplik ve daha fazlası."
                 breadcrumb="Lambalar"
-                emoji="💡"
             />
             <CardList categorySlug="lambalar" />
         </main>
