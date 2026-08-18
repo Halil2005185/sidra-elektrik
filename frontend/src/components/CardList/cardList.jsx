@@ -77,7 +77,7 @@ function CardList({ categorySlug, title, subtitle }) {
 
                     {!categorySlug && !loading && (
                         <p className="text-sm text-ink-faint">
-                            <span className="font-semibold text-ink">{filteredProducts.length}</span> ürün gösteriliyor
+                            <span className="font-semibold text-ink">{filteredProducts?.length}</span> ürün gösteriliyor
                         </p>
                     )}
                 </div>
@@ -114,7 +114,7 @@ function CardList({ categorySlug, title, subtitle }) {
                             </div>
                         ))}
                     </div>
-                ) : filteredProducts.length === 0 ? (
+                ) : filteredProducts?.length === 0 ? (
                     <div className="text-center py-20 px-4 rounded-2xl bg-white border border-surface-border">
                         <p className="text-ink-muted">Bu filtrede ürün bulunamadı.</p>
                         {!categorySlug && (
@@ -129,17 +129,17 @@ function CardList({ categorySlug, title, subtitle }) {
                     </div>
                 ) : (
                     <div className="product-grid">
-                        {filteredProducts.map((product) => (
+                        {filteredProducts?.map((product) => (
                             <CardItem key={product.id} product={product} onDelete={handleDelete} />
                         ))}
                     </div>
                 )}
 
-                {!loading && filteredProducts.length > 0 && (
+                {!loading && filteredProducts?.length > 0 && (
                     <Pagination currentPage={currentPage} setCurrentPage={handlePageChange} pageCount={pageCount} />
                 )}
 
-                {!categorySlug && !loading && filteredProducts.length > 0 && (
+                {!categorySlug && !loading && filteredProducts?.length > 0 && (
                     <div className="text-center mt-4">
                         <Link
                             to="/chandeliers"

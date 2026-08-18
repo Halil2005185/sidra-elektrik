@@ -122,34 +122,16 @@ function Header() {
                                 </div>
                             </div>
                         ) : (
-                            <Link to="/login" className="p-2 text-ink-muted hover:text-ink rounded-lg hover:bg-surface-muted" title="Giriş">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                                </svg>
-                            </Link>
+                            null
                         )}
 
-                        <Link to="/favori" className="relative p-2 text-ink-muted hover:text-ink rounded-lg hover:bg-surface-muted" title="Favoriler">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                            </svg>
-                            {fevoriNum.length > 0 && (
-                                <span className="absolute top-0.5 right-0.5 h-4 min-w-[1rem] px-0.5 bg-rose-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold">
-                                    {fevoriNum.length}
-                                </span>
-                            )}
-                        </Link>
+                       
 
-                        <Link to="/myOrders" className="p-2 text-ink-muted hover:text-ink rounded-lg hover:bg-surface-muted" title="Siparişler">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121 0 2.09-.773 2.34-1.868l1.96-8.595A1.125 1.125 0 0020.023 3H5.625l-.632 2.521M7.5 14.25l-1.044-4.771" />
-                            </svg>
-                        </Link>
 
                         <button
                             type="button"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            className="lg:hidden p-2 text-ink-muted hover:text-ink rounded-lg hover:bg-surface-muted"
+                            className="lg:hidden p-2 text-ink-muted hover:text-ink  rounded-lg hover:bg-surface-muted"
                             aria-label="Menü"
                         >
                             {mobileMenuOpen ? (
@@ -191,7 +173,7 @@ function Header() {
             </div>
 
             {mobileMenuOpen && (
-                <div className="lg:hidden fixed inset-0 z-[60]">
+                <div className="lg:hidden fixed inset-0 h-screen">
                     <button type="button" className="absolute inset-0 bg-ink/30" onClick={() => setMobileMenuOpen(false)} aria-label="Kapat" />
                     <div className="absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-xl flex flex-col">
                         <div className="p-4 border-b border-surface-border font-bold text-ink">Menü</div>
