@@ -9,6 +9,7 @@ function Accessory() {
                 highlight="Aksesuarlar"
                 subtitle="Duy, kablo, ampul, adaptör ve daha fazlası. Aydınlatma sisteminizi tamamlayacak tüm aksesuar ürünleri burada."
                 breadcrumb="Aksesuarlar"
+                image="/images/products/spiral-filament-globe-ampul-g95.webp"
             />
             <CardList categorySlug="aksesuarlar" />
         </main>

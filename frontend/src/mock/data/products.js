@@ -1,0 +1,91 @@
+// Demo ürünler. En üstteki ürün sitede ilk sırada görünür.
+// Yeni ürün: resmi public/images/products içine koyup aşağıya bir satır ekleyin.
+// Fotoğraflar: Unsplash (https://unsplash.com/license)
+import { categories } from "./categories";
+
+const [avize, lamba, spot, dekoratif, aksesuar] = categories;
+
+// [ürün kodu, ad, satış fiyatı, maliyet, kategori, resim dosyası]
+const rows = [
+    ["AVZ-001", "Kraliyet Kristal Avize 24 Kollu", 18900, 11720, avize, "kraliyet-kristal-avize-24-kollu.webp"],
+    ["LMB-001", "Ahşap Tripod Masa Lambası", 1290, 800, lamba, "ahsap-tripod-masa-lambasi.webp"],
+    ["SPT-001", "Raylı Spot Siyah 2'li", 780, 485, spot, "rayli-spot-siyah-2-li.webp"],
+    ["DKR-001", "Metal Mum Fener Siyah", 450, 280, dekoratif, "metal-mum-fener-siyah.webp"],
+    ["AKS-001", "LED Ampul E27 9W Beyaz Işık", 55, 35, aksesuar, "led-ampul-e27-9w-beyaz-isik.webp"],
+    ["AVZ-002", "Osmanlı Altın Kristal Avize", 21500, 13330, avize, "osmanli-altin-kristal-avize.webp"],
+    ["LMB-002", "Mantar Masa Lambası Turuncu", 1450, 900, lamba, "mantar-masa-lambasi-turuncu.webp"],
+    ["SPT-002", "Raylı Spot Sistemi Siyah 3'lü", 1350, 835, spot, "rayli-spot-sistemi-siyah-3-lu.webp"],
+    ["DKR-002", "Nostaljik Gemici Feneri", 520, 320, dekoratif, "nostaljik-gemici-feneri.webp"],
+    ["AKS-002", "LED Ampul E27 12W Gün Işığı", 70, 45, aksesuar, "led-ampul-e27-12w-gun-isigi.webp"],
+    ["AVZ-003", "Antika Cam Fanuslu Avize 6 Kollu", 12750, 7905, avize, "antika-cam-fanuslu-avize-6-kollu.webp"],
+    ["LMB-003", "Dalgalı Cam Başlıklı Masa Lambası", 1690, 1050, lamba, "dalgali-cam-baslikli-masa-lambasi.webp"],
+    ["SPT-003", "Hortum LED Buz Mavisi 5 m", 420, 260, spot, "hortum-led-buz-mavisi-5-m.webp"],
+    ["DKR-003", "Dış Mekân Ampul Zinciri 10 m", 680, 420, dekoratif, "dis-mekan-ampul-zinciri-10-m.webp"],
+    ["AKS-003", "Şeffaf Cam Ampul E27", 35, 20, aksesuar, "seffaf-cam-ampul-e27.webp"],
+    ["AVZ-004", "Katlı Kristal Avize Gümüş", 16400, 10170, avize, "katli-kristal-avize-gumus.webp"],
+    ["LMB-004", "Ananas Seramik Masa Lambası", 990, 615, lamba, "ananas-seramik-masa-lambasi.webp"],
+    ["SPT-004", "RGB Şerit LED 5 m Kumandalı", 390, 240, spot, "rgb-serit-led-5-m-kumandali.webp"],
+    ["DKR-004", "Peri LED Işık Teli 10 m", 145, 90, dekoratif, "peri-led-isik-teli-10-m.webp"],
+    ["AKS-004", "Edison Rustik Ampul ST64", 120, 75, aksesuar, "edison-rustik-ampul-st64.webp"],
+    ["AVZ-005", "İmparator Damla Kristal Avize", 14900, 9240, avize, "imparator-damla-kristal-avize.webp"],
+    ["LMB-005", "Beyaz Kubbe Masa Lambası", 1850, 1145, lamba, "beyaz-kubbe-masa-lambasi.webp"],
+    ["SPT-005", "Beyaz Şerit LED 5 m 6500K", 290, 180, spot, "beyaz-serit-led-5-m-6500k.webp"],
+    ["DKR-005", "Himalaya Tuz Lambası Büyük", 590, 365, dekoratif, "himalaya-tuz-lambasi-buyuk.webp"],
+    ["AKS-005", "Filament LED Ampul E27 4'lü Paket", 260, 160, aksesuar, "filament-led-ampul-e27-4-lu-paket.webp"],
+    ["AVZ-006", "Siyah Kristal Avize 12 Kollu", 13250, 8215, avize, "siyah-kristal-avize-12-kollu.webp"],
+    ["LMB-006", "Bakır Sarkıt Lamba 5'li Set", 4200, 2605, lamba, "bakir-sarkit-lamba-5-li-set.webp"],
+    ["SPT-006", "Lineer LED Tavan Aydınlatma Altın", 2650, 1645, spot, "lineer-led-tavan-aydinlatma-altin.webp"],
+    ["DKR-006", "Himalaya Tuz Lambası Ahşap Tabanlı", 480, 300, dekoratif, "himalaya-tuz-lambasi-ahsap-tabanli.webp"],
+    ["AKS-006", "Spiral Filament Globe Ampul G95", 185, 115, aksesuar, "spiral-filament-globe-ampul-g95.webp"],
+    ["AVZ-007", "Cam Küre Damla Avize", 9850, 6105, avize, "cam-kure-damla-avize.webp"],
+    ["LMB-007", "Endüstriyel Metal Sarkıt Gri", 1150, 715, lamba, "endustriyel-metal-sarkit-gri.webp"],
+    ["SPT-007", "Gizli Işık LED Profil 2 m", 540, 335, spot, "gizli-isik-led-profil-2-m.webp"],
+    ["DKR-007", "Tuz Taşı Mumluk", 220, 135, dekoratif, "tuz-tasi-mumluk.webp"],
+    ["AKS-007", "Tüp Edison Ampul T45", 165, 100, aksesuar, "tup-edison-ampul-t45.webp"],
+    ["AVZ-008", "Baloncuk Cam Modern Avize", 11200, 6945, avize, "baloncuk-cam-modern-avize.webp"],
+    ["LMB-008", "Bakır Kubbe Sarkıt Lamba", 1380, 855, lamba, "bakir-kubbe-sarkit-lamba.webp"],
+    ["SPT-008", "Gömme LED Spot Yuvarlak", 160, 100, spot, "gomme-led-spot-yuvarlak.webp"],
+    ["DKR-008", "Petek Desenli Seramik Gece Lambası", 640, 395, dekoratif, "petek-desenli-seramik-gece-lambasi.webp"],
+    ["AKS-008", "Metal Anahtar Beyaz Altın", 340, 210, aksesuar, "metal-anahtar-beyaz-altin.webp"],
+    ["AVZ-009", "Rose Gold Kristal Avize", 15600, 9670, avize, "rose-gold-kristal-avize.webp"],
+    ["LMB-009", "Silindir Sarkıt Siyah Altın 3'lü", 2750, 1705, lamba, "silindir-sarkit-siyah-altin-3-lu.webp"],
+    ["SPT-009", "Sıva Üstü Silindir Spot Sarı Işık", 340, 210, spot, "siva-ustu-silindir-spot-sari-isik.webp"],
+    ["DKR-009", "Kırmızı Kâğıt Fener Çiçekli", 130, 80, dekoratif, "kirmizi-kagit-fener-cicekli.webp"],
+    ["AKS-009", "Metal Anahtar Siyah Altın", 360, 225, aksesuar, "metal-anahtar-siyah-altin.webp"],
+    ["AVZ-010", "Modern Halka LED Avize 6 Katlı", 8750, 5425, avize, "modern-halka-led-avize-6-katli.webp"],
+    ["LMB-010", "Ahşap Çıtalı Konik Sarkıt 3'lü", 3600, 2230, lamba, "ahsap-citali-konik-sarkit-3-lu.webp"],
+    ["SPT-010", "Gömme LED Panel 12W Beyaz", 195, 120, spot, "gomme-led-panel-12w-beyaz.webp"],
+    ["DKR-010", "Kâğıt Küre Sarkıt Fener 40 cm", 175, 110, dekoratif, "kagit-kure-sarkit-fener-40-cm.webp"],
+    ["AKS-010", "Montaj Kablosu Renkli Set", 210, 130, aksesuar, "montaj-kablosu-renkli-set.webp"],
+    ["AVZ-011", "Art Deco Şelale Kristal Avize", 17300, 10725, avize, "art-deco-selale-kristal-avize.webp"],
+    ["LMB-011", "Retro Masa Lambası Krem", 1120, 695, lamba, "retro-masa-lambasi-krem.webp"],
+    ["SPT-011", "Lineer LED Duvar Aydınlatma Seti", 1890, 1170, spot, "lineer-led-duvar-aydinlatma-seti.webp"],
+    ["DKR-011", "Neon Şimşek Duvar Lambası", 560, 345, dekoratif, "neon-simsek-duvar-lambasi.webp"],
+    ["AKS-011", "TTR Kablo Siyah 3x1,5 mm 10 m", 380, 235, aksesuar, "ttr-kablo-siyah-3x1-5-mm-10-m.webp"],
+    ["AVZ-012", "Geometrik Tel Avize Siyah", 3450, 2140, avize, "geometrik-tel-avize-siyah.webp"],
+    ["LMB-012", "Oval Duvar Apliği Siyah Bakır", 890, 550, lamba, "oval-duvar-apligi-siyah-bakir.webp"],
+    ["SPT-012", "LED Ayna Apliği Krom", 720, 445, spot, "led-ayna-apligi-krom.webp"],
+    ["DKR-012", "3D Ay Lambası Ahşap Standlı", 390, 240, dekoratif, "3d-ay-lambasi-ahsap-standli.webp"],
+    ["AKS-012", "Topraklı Duvar Prizi Beyaz", 95, 60, aksesuar, "toprakli-duvar-prizi-beyaz.webp"],
+    ["LMB-013", "Bakır Borulu Cam Aplik", 1240, 770, lamba, "bakir-borulu-cam-aplik.webp"],
+    ["LMB-014", "Kavisli Lambader Kumaş Başlıklı", 3250, 2015, lamba, "kavisli-lambader-kumas-baslikli.webp"],
+];
+
+const NEWEST = Date.UTC(2026, 5, 1);
+const DAY = 24 * 60 * 60 * 1000;
+
+export const products = rows.map(([productCode, name, price, cost, category, image], index) => ({
+    // id üründen bağımsız değişmesin diye koddan üretilir (favoriler id ile saklanıyor).
+    id: category.id * 1000 + Number(productCode.split("-")[1]),
+    documentId: productCode.toLowerCase(),
+    name,
+    productCode,
+    price,
+    cost,
+    category,
+    imageUrl: `/images/products/${image}`,
+    imagePublicId: null,
+    isNew: index < 10,
+    isFavorite: false,
+    createdAt: new Date(NEWEST - index * DAY).toISOString(),
+}));

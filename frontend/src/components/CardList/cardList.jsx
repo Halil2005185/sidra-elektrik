@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import CardItem from "../CardItem/cardItem";
 import Pagination from "../Pagonation/pagination";
@@ -12,16 +12,19 @@ const FILTERS = [
     { label: "Dekoratif", value: "Dekoratif" },
 ];
 
-function CardList({ categorySlug, title, subtitle }) {
+function CardList({ categorySlug, title }) {
     const [activeFilter, setActiveFilter] = useState("Tümü");
     const [loading, setLoading] = useState(true);
     const [products, setProducts] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageCount, setPageCount] = useState(1);
+    const [total, setTotal] = useState(0);
+    const sectionRef = useRef(null);
 
     const handlePageChange = (page) => {
         setCurrentPage(page);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        // Sayfanın en üstüne değil, ürün listesinin başına dön.
+        sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
     function handleDelete(id) {
@@ -44,6 +47,7 @@ function CardList({ categorySlug, title, subtitle }) {
                 setProducts(res.data.data);
                 if (res.data.meta?.pagination) {
                     setPageCount(res.data.meta.pagination.pageCount);
+                    setTotal(res.data.meta.pagination.total);
                 }
             } catch (err) {
                 console.log(err);
@@ -60,24 +64,17 @@ function CardList({ categorySlug, title, subtitle }) {
             : products.filter((p) => p.category?.name === activeFilter);
 
     const sectionTitle = title || (categorySlug ? "Ürünler" : "Öne Çıkan Ürünler");
-    const sectionSubtitle =
-        subtitle ||
-        (categorySlug
-            ? "Kategorideki tüm ürünleri inceleyin."
-            : "En yeni aydınlatma ürünlerimizi keşfedin.");
+    const shownCount = activeFilter === "Tümü" ? total : filteredProducts.length;
 
     return (
-        <section className="py-12 md:py-16 bg-surface">
+        <section ref={sectionRef} className="scroll-mt-28 sm:scroll-mt-36 md:scroll-mt-24 py-10 md:py-14 bg-surface">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
-                    <div>
-                        <h2 className="text-2xl md:text-3xl font-bold text-ink tracking-tight">{sectionTitle}</h2>
-                        <p className="text-ink-muted text-sm mt-1 max-w-lg">{sectionSubtitle}</p>
-                    </div>
+                <div className="flex items-end justify-between gap-4 mb-6">
+                    <h2 className="text-2xl md:text-3xl font-bold text-ink tracking-tight">{sectionTitle}</h2>
 
-                    {!categorySlug && !loading && (
-                        <p className="text-sm text-ink-faint">
-                            <span className="font-semibold text-ink">{filteredProducts?.length}</span> ürün gösteriliyor
+                    {!loading && (
+                        <p className="text-sm text-ink-muted whitespace-nowrap">
+                            <span className="font-semibold text-ink">{shownCount}</span> ürün
                         </p>
                     )}
                 </div>
@@ -103,7 +100,7 @@ function CardList({ categorySlug, title, subtitle }) {
 
                 {loading ? (
                     <div className="product-grid">
-                        {[...Array(8)].map((_, i) => (
+                        {[...Array(products.length || 8)].map((_, i) => (
                             <div key={i} className="rounded-2xl border border-surface-border overflow-hidden animate-pulse">
                                 <div className="aspect-square bg-surface-muted" />
                                 <div className="p-4 space-y-2">
@@ -130,7 +127,7 @@ function CardList({ categorySlug, title, subtitle }) {
                 ) : (
                     <div className="product-grid">
                         {filteredProducts?.map((product) => (
-                            <CardItem key={product.id} product={product} onDelete={handleDelete} />
+                            <CardItem key={product.id} product={product} onDelete={handleDelete} showCategory={!categorySlug} />
                         ))}
                     </div>
                 )}

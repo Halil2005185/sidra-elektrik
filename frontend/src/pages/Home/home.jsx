@@ -7,31 +7,32 @@ const categories = [
         label: "Avizeler",
         href: "/chandeliers",
         desc: "Salon ve yemek odası",
-        className: "md:col-span-2 md:row-span-2 bg-gradient-to-br from-stone-800 to-stone-900",
+        image: "/images/products/rose-gold-kristal-avize.webp",
+        className: "sm:col-span-2 md:row-span-2",
     },
     {
         label: "Lambalar",
         href: "/lamps",
         desc: "Masa ve sarkıt",
-        className: "bg-gradient-to-br from-amber-800 to-amber-900",
+        image: "/images/products/bakir-sarkit-lamba-5-li-set.webp",
     },
     {
         label: "Spot & LED",
         href: "/spotlights-led",
         desc: "Modern aydınlatma",
-        className: "bg-gradient-to-br from-stone-600 to-stone-700",
+        image: "/images/products/siva-ustu-silindir-spot-sari-isik.webp",
     },
     {
         label: "Dekoratif",
         href: "/decorative",
         desc: "Ambiyans ışıkları",
-        className: "bg-gradient-to-br from-amber-700 to-orange-800",
+        image: "/images/products/petek-desenli-seramik-gece-lambasi.webp",
     },
     {
         label: "Aksesuarlar",
         href: "/accessory",
         desc: "Tamamlayıcı ürünler",
-        className: "md:col-span-2 bg-gradient-to-br from-stone-700 to-stone-800",
+        image: "/images/products/edison-rustik-ampul-st64.webp",
     },
 ];
 
@@ -50,7 +51,7 @@ function Home() {
             <section className="relative bg-white border-b border-surface-border overflow-hidden">
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-brand-muted/60 via-transparent to-transparent pointer-events-none" />
 
-                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
                     <div className="max-w-2xl">
                         <span className="inline-block text-xs font-semibold uppercase tracking-widest text-brand mb-4">
                             Sidra Elektrik · {year}
@@ -80,6 +81,14 @@ function Home() {
                             </Link>
                         </div>
                     </div>
+
+                    <div className="hidden lg:grid grid-cols-2 gap-4 h-[440px]">
+                        <img src="/images/products/kraliyet-kristal-avize-24-kollu.webp" alt="Kristal avize" className="w-full h-full min-h-0 object-cover rounded-3xl shadow-card-hover" />
+                        <div className="grid grid-rows-2 gap-4 min-h-0">
+                            <img src="/images/products/beyaz-kubbe-masa-lambasi.webp" alt="Masa lambası" className="w-full h-full min-h-0 object-cover rounded-3xl shadow-card-hover" />
+                            <img src="/images/products/bakir-kubbe-sarkit-lamba.webp" alt="Sarkıt lamba" className="w-full h-full min-h-0 object-cover rounded-3xl shadow-card-hover" />
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -101,17 +110,23 @@ function Home() {
                         <p className="text-ink-muted text-sm mt-1">İhtiyacınıza uygun koleksiyonu seçin</p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[140px] md:auto-rows-[160px]">
-                        {categories.map(({ label, href, desc, className }) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[170px] md:auto-rows-[210px]">
+                        {categories.map(({ label, href, desc, image, className = "" }) => (
                             <Link
                                 key={label}
                                 to={href}
                                 className={`group relative flex flex-col justify-end p-5 rounded-2xl overflow-hidden text-white ${className}`}
                             >
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors duration-300" />
+                                <img
+                                    src={image}
+                                    alt=""
+                                    loading="lazy"
+                                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
                                 <div className="relative">
                                     <h3 className="text-lg font-bold">{label}</h3>
-                                    <p className="text-sm text-white/75 mt-0.5">{desc}</p>
+                                    <p className="text-sm text-white/85 mt-0.5">{desc}</p>
                                     <span className="inline-flex items-center gap-1 mt-3 text-xs font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
                                         İncele
                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -125,7 +140,7 @@ function Home() {
                 </div>
             </section>
 
-            <CardList title="Öne Çıkan Ürünler" subtitle="Yeni eklenen ve popüler modeller." />
+            <CardList title="Öne Çıkan Ürünler" />
             <ScrollTop />
         </main>
     );

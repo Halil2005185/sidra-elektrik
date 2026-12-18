@@ -8,7 +8,7 @@ function formatPrice(value) {
     return new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(num);
 }
 
-function CardItem({ product, onDelete }) {
+function CardItem({ product, onDelete, showCategory = true }) {
     const { pathname } = useLocation();
     const isAdminList = pathname === "/admin/admin-allProduct";
     const adminToken = localStorage.getItem("adminToken");
@@ -105,17 +105,17 @@ function CardItem({ product, onDelete }) {
     return (
         <>
             <article
-                className={`group relative flex flex-col bg-surface-card rounded-2xl border border-surface-border overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 ${isDeleting ? "opacity-60 pointer-events-none" : ""}`}
+                className={`group relative flex flex-col bg-surface-card rounded-2xl border border-surface-border overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-1 hover:border-brand/30 transition-all duration-300 ${isDeleting ? "opacity-60 pointer-events-none" : ""}`}
             >
                 <div className="relative aspect-square bg-surface-muted overflow-hidden">
                     <img
                         src={product.imageUrl}
                         alt={product.name}
                         loading="lazy"
-                        className="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
 
-                    {product.category?.name && (
+                    {showCategory && product.category?.name && (
                         <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide bg-white/95 text-ink-muted rounded-md shadow-sm">
                             {product.category.name}
                         </span>
@@ -221,7 +221,7 @@ function CardItem({ product, onDelete }) {
                     />
                     <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden animate-in">
                         <div className="flex gap-4 p-5 border-b border-surface-border">
-                            <img src={product.imageUrl} alt="" className="h-20 w-20 object-contain bg-surface-muted rounded-xl p-2" />
+                            <img src={product.imageUrl} alt="" className="h-20 w-20 object-cover bg-surface-muted rounded-xl" />
                             <div className="flex-1 min-w-0">
                                 <p className="text-xs text-ink-faint font-mono">{product.productCode}</p>
                                 <h4 className="font-semibold text-ink line-clamp-2 mt-0.5">{product.name}</h4>

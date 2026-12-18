@@ -9,6 +9,7 @@ function Lamp() {
                 highlight="Lambalar"
                 subtitle="Yaşam alanlarınızı aydınlatacak yüzlerce lamba modelini keşfedin. Masa lambası, sarkıt, aplik ve daha fazlası."
                 breadcrumb="Lambalar"
+                image="/images/products/mantar-masa-lambasi-turuncu.webp"
             />
             <CardList categorySlug="lambalar" />
         </main>
