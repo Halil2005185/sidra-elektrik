@@ -101,7 +101,7 @@ React frontend ──── product and category reads ───────► 
 
 **Customer accounts.** Express passes registration and login to Strapi, which returns a JWT. The orders API uses that token to identify the customer, so an order is always linked to the logged-in account.
 
-**Admin access.** Express checks the admin's credentials against Strapi and then issues its own JWT. Middleware verifies it before images are uploaded or products are added or edited.
+**Admin access.** Express checks the admin's credentials against Strapi and then issues its own JWT. Middleware verifies it before images are uploaded or products are added, edited or deleted. Orders can only be changed or deleted by the customer who made them.
 
 **Image handling.** Uploads are held in memory, sent to Cloudinary, and saved on the product as a URL and public ID. When a product's image is replaced or the product is deleted, the old image is removed from Cloudinary.
 

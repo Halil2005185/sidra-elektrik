@@ -3,6 +3,7 @@ import axios from "axios";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import verifyAdmin from "../middleware/AdminVerify.js";
+import verifyOrderOwner from "../middleware/verifyOrderOwner.js";
 import jwt from "jsonwebtoken"; // ✅
 const router = express.Router();
 
@@ -211,15 +212,12 @@ router.post("/auth/login", async (req, res) => {
 });
 router.post("/login", async (req, res) => {
   try {
-    console.log("body:", req.body);
-    console.log("STRAPI URL:", process.env.STRAPI_URL);
 
     const strapiRes = await axios.post(
       `${process.env.STRAPI_URL}/admin/login`,
       req.body,
     );
 
-    console.log("strapi response:", strapiRes.data);
 
     if (!strapiRes.data?.data?.token) {
       return res.status(401).json({ error: "E-posta veya şifre hatalı" });
@@ -237,7 +235,7 @@ router.post("/login", async (req, res) => {
   }
 });
 //Delete
-router.delete("/products/:documentId", async (req, res) => {
+router.delete("/products/:documentId", verifyAdmin, async (req, res) => {
   const STRAPI_URL = process.env.STRAPI_URL;
   const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN;
   cloudinary.config({
@@ -334,7 +332,7 @@ router.get("/orders", async (req, res) => {
 });
 
 // Delete Order
-router.delete("/orders/:documentId", async (req, res) => {
+router.delete("/orders/:documentId", verifyOrderOwner, async (req, res) => {
   const STRAPI_URL = process.env.STRAPI_URL;
   const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN;
 
@@ -350,7 +348,7 @@ router.delete("/orders/:documentId", async (req, res) => {
 });
 
 // Update Order quantity
-router.put("/orders/:documentId", async (req, res) => {
+router.put("/orders/:documentId", verifyOrderOwner, async (req, res) => {
   const STRAPI_URL = process.env.STRAPI_URL;
   const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN;
 

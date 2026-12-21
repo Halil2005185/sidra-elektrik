@@ -3,8 +3,6 @@ import jwt from "jsonwebtoken";
 function verifyAdmin(req, res, next) {
   const authHead = req.headers["authorization"];
   const token = authHead && authHead.split(" ")[1];
-  // في verifyAdmin middleware
-  console.log("token:", req.headers.authorization);
   if (!token) {
     return res.status(401).json({ error: "Token bulunamadı" });
   }
