@@ -4,6 +4,7 @@ import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import verifyAdmin from "../middleware/AdminVerify.js";
 import verifyOrderOwner from "../middleware/verifyOrderOwner.js";
+import { buildOrder, OrderError, withoutCost } from "../lib/orders.js";
 import jwt from "jsonwebtoken"; // ✅
 const router = express.Router();
 
@@ -20,12 +21,16 @@ const upload = multer({
   },
 });
 
-const uploadToCloudinary = async (buffer, folder) => {
+function configureCloudinary() {
   cloudinary.config({
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET,
   });
+}
+
+const uploadToCloudinary = async (buffer, folder) => {
+  configureCloudinary();
 
   const base64 = buffer.toString("base64");
   const dataUri = `data:image/jpeg;base64,${base64}`;
@@ -57,6 +62,25 @@ router.post(
     }
   },
 );
+
+// Products for the admin panel. These include the cost price, which the public
+// Strapi API does not return.
+router.get(["/products", "/products/:documentId"], verifyAdmin, async (req, res) => {
+  const { documentId } = req.params;
+  const path = documentId ? `/${encodeURIComponent(documentId)}` : "";
+  const query = req.originalUrl.split("?")[1];
+
+  try {
+    const response = await axios.get(
+      `${process.env.STRAPI_URL}/api/products${path}${query ? `?${query}` : ""}`,
+      { headers: { Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}` } },
+    );
+    res.json(response.data);
+  } catch (err) {
+    console.log("❌ GET PRODUCTS ERROR:", err.response?.data || err.message);
+    res.status(err.response?.status || 500).json({ error: "Ürünler alınamadı" });
+  }
+});
 
 //  products
 router.post("/products", verifyAdmin, async (req, res) => {
@@ -105,6 +129,7 @@ router.post("/products", verifyAdmin, async (req, res) => {
     console.log("❌ PRODUCTS ERROR:", err.response?.data || err.message);
     const publicId = req.body?.data?.imagePublicId; // ✅ من data
     if (publicId) {
+      configureCloudinary();
       await cloudinary.uploader.destroy(publicId);
     }
     res.status(500).json({ error: err.response?.data || err.message });
@@ -129,7 +154,6 @@ router.put("/products/:documentId", verifyAdmin, async (req, res) => {
 
     const oldProduct = oldProductRes.data?.data;
     oldImagePublicId = oldProduct?.imagePublicId || null;
-    console.log(oldImagePublicId);
 
     const {
       name,
@@ -141,7 +165,10 @@ router.put("/products/:documentId", verifyAdmin, async (req, res) => {
       categories,
     } = req.body.data;
 
-    newImagePublicId = imagePublicId || null;
+    // Only a newly uploaded image may be removed if the edit fails.
+    if (imagePublicId && imagePublicId !== oldImagePublicId) {
+      newImagePublicId = imagePublicId;
+    }
 
     const response = await axios.put(
       `${process.env.STRAPI_URL}/api/products/${documentId}`,
@@ -163,14 +190,21 @@ router.put("/products/:documentId", verifyAdmin, async (req, res) => {
       },
     );
 
-    if (oldImagePublicId && oldImagePublicId !== newImagePublicId) {
-      await cloudinary.uploader.destroy(oldImagePublicId);
+    // The product is saved at this point, so a cleanup error must not fail the request.
+    if (oldImagePublicId && oldImagePublicId !== (imagePublicId || null)) {
+      try {
+        configureCloudinary();
+        await cloudinary.uploader.destroy(oldImagePublicId);
+      } catch (cloudErr) {
+        console.log("Cloudinary cleanup error:", cloudErr.message);
+      }
     }
 
     res.json(response.data);
   } catch (err) {
     if (newImagePublicId) {
       try {
+        configureCloudinary();
         await cloudinary.uploader.destroy(newImagePublicId);
       } catch (cloudErr) {
         console.log("Cloudinary cleanup error:", cloudErr.message);
@@ -226,7 +260,7 @@ router.post("/login", async (req, res) => {
     const ourToken = jwt.sign(
       { email: req.body.email },
       process.env.JWT_SECRET,
-      { expiresIn: "365d" },
+      { expiresIn: "7d" },
     );
     res.json({ token: ourToken });
   } catch (err) {
@@ -281,13 +315,13 @@ router.post("/orders", async (req, res) => {
     });
     const userId = userRes.data.id;
 
-    const { groupId, total, itemsList } = req.body.data;
+    const { itemsList, total } = await buildOrder(req.body?.data?.itemsList);
 
     const response = await axios.post(
       `${STRAPI_URL}/api/orders`,
       {
         data: {
-          groupId,
+          groupId: `order-${Date.now()}`,
           total,
           itemsList,
           users_permissions_user: userId,
@@ -298,8 +332,11 @@ router.post("/orders", async (req, res) => {
       },
     );
 
-    res.json(response.data);
+    res.json(withoutCost(response.data));
   } catch (err) {
+    if (err instanceof OrderError) {
+      return res.status(400).json({ error: err.message });
+    }
     console.log("❌ ORDER ERROR:", err.response?.data || err.message);
     res.status(500).json({ error: err.response?.data || err.message });
   }
@@ -324,7 +361,7 @@ router.get("/orders", async (req, res) => {
       { headers: { Authorization: `Bearer ${STRAPI_API_TOKEN}` } },
     );
 
-    res.json(response.data);
+    res.json(withoutCost(response.data));
   } catch (err) {
     console.log("❌ GET ORDERS ERROR:", err.response?.data || err.message);
     res.status(500).json({ error: err.response?.data || err.message });
@@ -353,14 +390,21 @@ router.put("/orders/:documentId", verifyOrderOwner, async (req, res) => {
   const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN;
 
   try {
-    const { quantity, total } = req.body.data;
+    // The new total comes from the product's current price, not from the browser.
+    const { itemsList, total } = await buildOrder([
+      { productCode: req.order.productCode, quantity: req.body?.data?.quantity },
+    ]);
+    const { quantity } = itemsList[0];
     const response = await axios.put(
       `${STRAPI_URL}/api/orders/${req.params.documentId}`,
       { data: { quantity, total } },
       { headers: { Authorization: `Bearer ${STRAPI_API_TOKEN}` } },
     );
-    res.json(response.data);
+    res.json(withoutCost(response.data));
   } catch (err) {
+    if (err instanceof OrderError) {
+      return res.status(400).json({ error: err.message });
+    }
     console.log("❌ UPDATE ORDER ERROR:", err.response?.data || err.message);
     res.status(500).json({ error: err.response?.data || err.message });
   }

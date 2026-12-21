@@ -152,10 +152,50 @@ async function imageToDataUrl(file) {
     return canvas.toDataURL("image/webp", 0.8);
 }
 
+function withoutCost(product) {
+    const copy = { ...product };
+    delete copy.cost;
+    return copy;
+}
+
+function publicProducts(params) {
+    const { data, meta } = listProducts(params);
+    return { data: data.map(withoutCost), meta };
+}
+
+// Sunucudaki gibi: fiyat tarayıcıdan değil, üründen alınır.
+function orderFields(items) {
+    if (!items?.length) throw new HttpError(400, "Sepet geçersiz");
+    const itemsList = items.map(({ productCode, quantity }) => {
+        const product = db.products.find((p) => p.productCode === productCode);
+        if (!product) throw new HttpError(400, `Ürün bulunamadı: ${productCode}`);
+        if (!Number.isInteger(quantity) || quantity < 1) throw new HttpError(400, "Geçersiz adet");
+        return {
+            productId: product.id,
+            productName: product.name,
+            productCode,
+            imageUrl: product.imageUrl,
+            price: product.price,
+            quantity,
+            total: product.price * quantity,
+        };
+    });
+    return { itemsList, total: itemsList.reduce((sum, item) => sum + item.total, 0) };
+}
+
 const routes = [
     ["GET", /^\/api\/categories$/, () => ({ data: categories })],
-    ["GET", /^\/api\/products$/, ({ params }) => listProducts(params)],
-    ["GET", /^\/api\/products\/([^/]+)$/, ({ id }) => ({ data: db.products[findIndex(db.products, id)] })],
+    ["GET", /^\/api\/products$/, ({ params }) => publicProducts(params)],
+    ["GET", /^\/api\/products\/([^/]+)$/, ({ id }) => ({ data: withoutCost(db.products[findIndex(db.products, id)]) })],
+
+    ["GET", /^\/api\/admin\/products$/, ({ params, config }) => {
+        requireAdmin(config);
+        return listProducts(params);
+    }],
+    ["GET", /^\/api\/admin\/products\/([^/]+)$/, ({ id, config }) => {
+        requireAdmin(config);
+        return { data: db.products[findIndex(db.products, id)] };
+    }],
 
     ["POST", /^\/api\/admin\/login$/, ({ body }) => {
         if (body.email !== DEMO_ADMIN.email || body.password !== DEMO_ADMIN.password) {
@@ -219,13 +259,11 @@ const routes = [
     }],
     ["POST", /^\/api\/admin\/orders$/, ({ body, config }) => {
         const user = requireUser(config);
-        const { groupId, total, itemsList } = body.data;
         const order = {
             id: nextId(db.orders),
             documentId: newDocumentId(),
-            groupId,
-            total,
-            itemsList,
+            groupId: `order-${Date.now()}`,
+            ...orderFields(body.data.itemsList),
             userId: user.id,
             createdAt: new Date().toISOString(),
         };
@@ -235,7 +273,8 @@ const routes = [
     ["PUT", /^\/api\/admin\/orders\/([^/]+)$/, ({ id, body, config }) => {
         requireUser(config);
         const index = findIndex(db.orders, id);
-        const { quantity, total } = body.data;
+        const { quantity } = body.data;
+        const { total } = orderFields([{ productCode: db.orders[index].productCode, quantity }]);
         const order = { ...db.orders[index], quantity, total };
         db.orders = db.orders.with(index, order);
         return { data: order };

@@ -26,7 +26,10 @@ const strapi = http.createServer((req, res) => {
     const mine =
       url.searchParams.get("filters[documentId][$eq]") === "order-1" &&
       url.searchParams.get("filters[users_permissions_user][id][$eq]") === "1";
-    return send(200, { data: mine ? [{ documentId: "order-1" }] : [] });
+    return send(200, { data: mine ? [{ documentId: "order-1", productCode: "A1" }] : [] });
+  }
+  if (url.pathname === "/api/products") {
+    return send(200, { data: [{ id: 1, productCode: "A1", price: 10 }] });
   }
   return send(200, { data: {} });
 });

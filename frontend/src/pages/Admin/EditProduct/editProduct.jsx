@@ -20,7 +20,9 @@ function EditProduct() {
     const fileInputRef = useRef(null)
 
     useEffect(() => {
-        axios.get(`${import.meta.env.VITE_API_URL}/api/products/${documentId}?populate=*`)
+        axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/admin/products/${documentId}?populate=*`, {
+            headers: { Authorization: `Bearer ${localStorage.getItem("adminToken")}` },
+        })
             .then(res => {
                 const p = res.data.data
                 setName(p.name || "")

@@ -48,17 +48,10 @@ function MyOrders() {
                 `${import.meta.env.VITE_BACKEND_URL}/api/admin/orders`,
                 {
                     data: {
-                        groupId: `order-${Date.now()}`,
-                        total: grandTotal,
+                        // Fiyatı ve toplamı sunucu hesaplar.
                         itemsList: cart.map(item => ({
-                            productId: item.productId,
-                            productName: item.productName,
                             productCode: item.productCode,
-                            imageUrl: item.imageUrl,
-                            price: item.price,
-                            cost: item.cost,
                             quantity: item.quantity,
-                            total: item.total,
                         })),
                     }
                 },
@@ -98,7 +91,7 @@ function MyOrders() {
         try {
             await axios.put(
                 `${import.meta.env.VITE_BACKEND_URL}/api/admin/orders/${order.documentId}`,
-                { data: { quantity: newQuantity, total: order.price * newQuantity } },
+                { data: { quantity: newQuantity } },
                 { headers: { Authorization: `Bearer ${userToken}` } }
             );
             await fetchOrders();
