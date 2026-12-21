@@ -90,7 +90,7 @@ React frontend ──── product and category reads ───────► 
                                                 └── images ──► Cloudinary
 ```
 
-- **Reads** go straight from the browser to Strapi's REST API, which handles filtering, sorting and pagination.
+- **Reads** go straight from the browser to Strapi's REST API, which handles filtering, sorting and pagination. The admin panel reads products through Express, because the public API does not return the cost price.
 - **Logins and writes** go through Express, which holds the Strapi API token and the Cloudinary keys. These secrets never reach the browser.
 
 ## How it was built
@@ -117,12 +117,13 @@ Express routes, all under `/api/admin`:
 | `POST` | `/auth/login` | Log in a customer |
 | `POST` | `/login` | Log in an admin |
 | `POST` | `/upload` | Upload a product image |
+| `GET` | `/products`, `/products/:documentId` | Read products with their cost price (admin) |
 | `POST` | `/products` | Add a product |
 | `PUT` | `/products/:documentId` | Edit a product |
 | `DELETE` | `/products/:documentId` | Delete a product and its image |
 | `GET` | `/orders` | List the customer's orders |
-| `POST` | `/orders` | Place an order |
-| `PUT` | `/orders/:documentId` | Update an order's quantity and total |
+| `POST` | `/orders` | Place an order; the server takes the prices from the products |
+| `PUT` | `/orders/:documentId` | Update an order's quantity; the server calculates the total |
 | `DELETE` | `/orders/:documentId` | Cancel an order |
 
 Strapi routes used by the frontend:

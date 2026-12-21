@@ -34,6 +34,7 @@ async function verifyOrderOwner(req, res, next) {
     if (!orderRes.data?.data?.length) {
       return res.status(404).json({ error: "Order not found" });
     }
+    req.order = orderRes.data.data[0];
     next();
   } catch (err) {
     console.log("ORDER CHECK ERROR:", err.response?.data || err.message);

@@ -11,7 +11,7 @@ function AllProduct() {
                     <p className="text-[#8C7B6B] mt-2">Mağazanızdaki tüm ürünleri yönetin.</p>
                 </div>
                 <div className="rounded-2xl overflow-hidden mt-6 bg-white border border-[#EDE4D6] shadow-sm shadow-[#C49A3C]/5">
-                    <CardList />
+                    <CardList admin />
                 </div>
             </div>
         </section>

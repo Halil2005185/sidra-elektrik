@@ -12,7 +12,7 @@ const FILTERS = [
     { label: "Dekoratif", value: "Dekoratif" },
 ];
 
-function CardList({ categorySlug, title }) {
+function CardList({ categorySlug, title, admin = false }) {
     const [activeFilter, setActiveFilter] = useState("Tümü");
     const [loading, setLoading] = useState(true);
     const [products, setProducts] = useState([]);
@@ -39,11 +39,17 @@ function CardList({ categorySlug, title }) {
         async function fetchProducts() {
             setLoading(true);
             try {
+                // Maliyet yalnızca yönetici adresinden gelir.
+                const base = admin
+                    ? `${import.meta.env.VITE_BACKEND_URL}/api/admin/products`
+                    : `${import.meta.env.VITE_API_URL}/api/products`;
                 const url = categorySlug
-                    ? `${import.meta.env.VITE_API_URL}/api/products?populate=*&filters[category][slug][$eq]=${categorySlug}&pagination[page]=${currentPage}&pagination[pageSize]=20&sort=createdAt:desc`
-                    : `${import.meta.env.VITE_API_URL}/api/products?populate=*&pagination[page]=${currentPage}&pagination[pageSize]=20&sort=createdAt:desc`;
+                    ? `${base}?populate=*&filters[category][slug][$eq]=${categorySlug}&pagination[page]=${currentPage}&pagination[pageSize]=20&sort=createdAt:desc`
+                    : `${base}?populate=*&pagination[page]=${currentPage}&pagination[pageSize]=20&sort=createdAt:desc`;
 
-                const res = await axios.get(url);
+                const res = await axios.get(url, admin
+                    ? { headers: { Authorization: `Bearer ${localStorage.getItem("adminToken")}` } }
+                    : undefined);
                 setProducts(res.data.data);
                 if (res.data.meta?.pagination) {
                     setPageCount(res.data.meta.pagination.pageCount);
@@ -56,7 +62,7 @@ function CardList({ categorySlug, title }) {
             }
         }
         fetchProducts();
-    }, [categorySlug, currentPage]);
+    }, [categorySlug, currentPage, admin]);
 
     const filteredProducts =
         activeFilter === "Tümü"

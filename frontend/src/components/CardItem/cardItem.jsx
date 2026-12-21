@@ -110,7 +110,7 @@ function CardItem({ product, onDelete, showCategory = true }) {
                         {formatPrice(product.price)}
                         <span className="text-sm font-medium text-ink-muted ml-0.5">₺</span>
                     </p>
-                    {adminToken && (
+                    {adminToken && product.cost != null && (
                         <p className="text-xs text-ink-faint">
                             Maliyet: <span className="font-semibold text-ink-muted">{formatPrice(product.cost)} ₺</span>
                         </p>
